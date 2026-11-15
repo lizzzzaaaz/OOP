@@ -1,12 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Laba_1
+﻿namespace Lab2_OOP
 {
-    internal class Class1
+    public interface IWorkable
     {
+        string GetEnterpriseName();
+        int GetWorkingYearsRequired();
     }
 }
