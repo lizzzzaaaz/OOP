@@ -24,22 +24,47 @@ namespace Lab_3_Tests
 
     public sealed class FakeClock : IClock
     {
-        public FakeClock(DateTime fixedNow) => UtcNow = fixedNow;
         public DateTime UtcNow { get; set; }
+
+        public FakeClock(DateTime fixedNow)
+        {
+            UtcNow = fixedNow;
+        }
     }
 
     public sealed class FakeRandomPicker : IRandomPicker
     {
         private readonly int _fixedValue;
-        public FakeRandomPicker(int fixedValue) => _fixedValue = fixedValue;
-        public int NextInt(int minInclusive, int maxExclusive) => _fixedValue;
+
+        public FakeRandomPicker(int fixedValue)
+        {
+            _fixedValue = fixedValue;
+        }
+
+        public int NextInt(int minInclusive, int maxExclusive)
+        {
+            return _fixedValue;
+        }
     }
 
     public sealed class FakeGroupStorage : IGroupStorage
     {
-        private readonly List<Student> _students = new();
-        public void Add(Student student) => _students.Add(student);
-        public IReadOnlyList<Student> GetAll() => _students.ToList();
+        private readonly List<Student> _students;
+
+        public FakeGroupStorage()
+        {
+            _students = new List<Student>();
+        }
+
+        public void Add(Student student)
+        {
+            _students.Add(student);
+        }
+
+        public IReadOnlyList<Student> GetAll()
+        {
+            return _students.ToList();
+        }
     }
 
     public static class SemesterResolver
@@ -47,7 +72,13 @@ namespace Lab_3_Tests
         public static string GetCurrentSemester(IClock clock)
         {
             int month = clock.UtcNow.Month;
-            return (month >= 9 || month == 1) ? "autumn_winter" : "spring_summer";
+
+            if (month >= 9 || month == 1)
+            {
+                return "autumn_winter";
+            }
+
+            return "spring_summer";
         }
     }
 
@@ -56,7 +87,9 @@ namespace Lab_3_Tests
         public static int PickTicket(IRandomPicker picker, int totalTickets)
         {
             if (totalTickets <= 0)
+            {
                 throw new ArgumentOutOfRangeException(nameof(totalTickets));
+            }
 
             return picker.NextInt(1, totalTickets + 1);
         }
@@ -94,7 +127,7 @@ namespace Lab_3_Tests
             var student = new BudgetStudent("0193479", "Ivanov Ivan", 2, new[] { 4, 5 }, new AcademicScholarship());
 
             storage.Add(student);
-            var students = storage.GetAll();
+            IReadOnlyList<Student> students = storage.GetAll();
 
             Assert.Single(students);
             Assert.Equal("0193479", students[0].GetId());
