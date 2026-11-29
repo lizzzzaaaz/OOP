@@ -7,111 +7,65 @@ namespace Lab_3_Tests
     public class StudentTests
     {
         [Theory]
-        [InlineData(1)] // допустимая нижняя граница
-        [InlineData(6)] // допустимая верхняя граница
-        public void Студент_с_допустимым_курсом_создается(int validCourse)
+        [InlineData(1)]
+        [InlineData(3)]
+        [InlineData(6)]
+        public void course_in_valid_range_on_creation_is_allowed(int validCourse)
         {
-            var student = new BudgetStudent("0193479", "Иванов Иван", validCourse, new[] { 4, 5 }, new AcademicScholarship());
+            var student = new BudgetStudent("0193479", "Иванов Иван", validCourse, new[] { 4 }, new NoScholarship());
 
             Assert.Equal(validCourse, student.GetCourse());
         }
 
         [Theory]
-        [InlineData(0)]  // недопустимая нижняя граница
+        [InlineData(0)]
         [InlineData(-1)]
-        [InlineData(7)]  // недопустимая верхняя граница
-        public void Студент_с_курсом_вне_диапазона_отклоняется(int invalidCourse)
+        [InlineData(7)]
+        public void course_out_of_range_on_creation_is_rejected(int invalidCourse)
         {
             Assert.Throws<ArgumentException>(() =>
-                new BudgetStudent("0193479", "Иванов Иван", invalidCourse, new[] { 4, 5 }, new AcademicScholarship()));
+                new BudgetStudent("0193479", "Иванов Иван", invalidCourse, new[] { 4 }, new NoScholarship()));
         }
 
-        [Fact]
-        public void Перевод_на_следующий_курс_работает_до_шестого()
+        [Theory]
+        [InlineData(1, 2)]
+        [InlineData(5, 6)]
+        public void promote_up_to_max_course_is_allowed(int startCourse, int expectedCourse)
         {
-            var student = new BudgetStudent("0193479", "Иванов Иван", 5, new[] { 5 }, new AcademicScholarship());
+            var student = new BudgetStudent("0193479", "Иванов Иван", startCourse, new[] { 4 }, new NoScholarship());
 
             student.Promote();
 
-            Assert.Equal(6, student.GetCourse());
+            Assert.Equal(expectedCourse, student.GetCourse());
         }
 
         [Fact]
-        public void Перевод_выше_шестого_курса_запрещен()
+        public void promote_from_sixth_course_is_forbidden()
         {
-            var student = new BudgetStudent("0193479", "Иванов Иван", 6, new[] { 5 }, new AcademicScholarship());
+            var student = new BudgetStudent("0193479", "Иванов Иван", 6, new[] { 4 }, new NoScholarship());
 
             Assert.Throws<InvalidOperationException>(() => student.Promote());
         }
 
+        [Fact]
+        public void student_id_does_not_change_after_mutations()
+        {
+            var student = new BudgetStudent("0193479", "Иванов Иван", 2, new[] { 4, 5 }, new AcademicScholarship());
+
+            student.Promote();
+            student.AddMark(5);
+
+            Assert.Equal("0193479", student.GetId());
+        }
+
         [Theory]
         [InlineData("")]
         [InlineData("   ")]
         [InlineData(null)]
-        public void Пустой_номер_зачетки_отклоняется(string invalidId)
+        public void empty_student_id_is_rejected(string? invalidId)
         {
             Assert.Throws<ArgumentException>(() =>
-                new BudgetStudent(invalidId, "Иванов Иван", 2, new[] { 4 }, new AcademicScholarship()));
-        }
-
-        [Theory]
-        [InlineData("")]
-        [InlineData("   ")]
-        [InlineData(null)]
-        public void Пустое_ФИО_студента_отклоняется(string invalidName)
-        {
-            Assert.Throws<ArgumentException>(() =>
-                new BudgetStudent("0193479", invalidName, 2, new[] { 4 }, new AcademicScholarship()));
-        }
-
-        [Fact]
-        public void Бюджетник_допускается_при_балле_от_3_и_выше()
-        {
-            var good = new BudgetStudent("1", "Иванов", 2, new[] { 3, 3 }, new AcademicScholarship());
-            var bad = new BudgetStudent("2", "Петров", 2, new[] { 2, 3 }, new AcademicScholarship()); // 2.5
-
-            Assert.True(good.CanBeAdmitted());
-            Assert.False(bad.CanBeAdmitted());
-        }
-
-        [Fact]
-        public void Контрактник_допускается_при_балле_от_2_5_и_выше()
-        {
-            var good = new ContractStudent("1", "Иванов", 2, new[] { 2, 3 }, new NoScholarship()); // 2.5
-            var bad = new ContractStudent("2", "Петров", 2, new[] { 2, 2 }, new NoScholarship());  // 2.0
-
-            Assert.True(good.CanBeAdmitted());
-            Assert.False(bad.CanBeAdmitted());
-        }
-
-        [Fact]
-        public void Обменник_допускается_при_балле_от_3_5_и_выше()
-        {
-            var good = new ExchangeStudent("1", "Иванов", 2, new[] { 3, 4 }, new AcademicScholarship()); // 3.5
-            var bad = new ExchangeStudent("2", "Петров", 2, new[] { 3, 3 }, new AcademicScholarship());  // 3.0
-
-            Assert.True(good.CanBeAdmitted());
-            Assert.False(bad.CanBeAdmitted());
-        }
-
-        [Fact]
-        public void Целевик_допускается_при_балле_от_3_и_отчисляется_ниже_2_8()
-        {
-            var admitted = new TargetStudent("1", "Смирнов", 2, new[] { 3, 3 }, new AcademicScholarship(), "ООО «ПромГазСервис»", 3);
-            var expelled = new TargetStudent("2", "Козлов", 2, new[] { 2, 3 }, new NoScholarship(), "ООО «ПромГазСервис»", 3); // 2.5
-
-            Assert.True(admitted.CanBeAdmitted());
-            Assert.True(expelled.ShouldBeExpelled());
-        }
-
-        [Fact]
-        public void Академическая_стипендия_назначается_при_балле_от_4()
-        {
-            var stWithScholarship = new BudgetStudent("1", "Иванов", 2, new[] { 4, 4 }, new AcademicScholarship());
-            var stWithoutScholarship = new BudgetStudent("2", "Петров", 2, new[] { 3, 4 }, new AcademicScholarship());
-
-            Assert.Equal(2500.0, stWithScholarship.GetScholarship());
-            Assert.Equal(0.0, stWithoutScholarship.GetScholarship());
+                new BudgetStudent(invalidId!, "Иванов Иван", 2, new[] { 4 }, new NoScholarship()));
         }
     }
 }

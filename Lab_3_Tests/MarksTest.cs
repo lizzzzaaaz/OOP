@@ -7,41 +7,48 @@ namespace Lab_3_Tests
     public class MarksTests
     {
         [Theory]
-        [InlineData(2)] // допустимая нижняя граница
-        [InlineData(5)] // допустимая верхняя граница
-        public void Допустимые_оценки_добавляются(int validMark)
+        [InlineData(2)]
+        [InlineData(4)]
+        [InlineData(5)]
+        public void valid_mark_in_range_2_to_5_is_accepted(int validMark)
         {
             var marks = new Marks(null);
 
             marks.AddMark(validMark);
 
-            Assert.Equal(validMark, marks.GetAverage());
+            Assert.Equal((double)validMark, marks.GetAverage());
         }
 
         [Theory]
-        [InlineData(1)] // недопустимая нижняя граница
-        [InlineData(6)] // недопустимая верхняя граница
-        public void Оценки_вне_диапазона_отклоняются(int invalidMark)
+        [InlineData(1)]
+        [InlineData(0)]
+        [InlineData(-1)]
+        [InlineData(6)]
+        public void mark_out_of_range_2_to_5_is_rejected(int invalidMark)
         {
-            var marks = new Marks(new[] { 4 });
+            var marks = new Marks(null);
 
             Assert.Throws<ArgumentException>(() => marks.AddMark(invalidMark));
         }
 
         [Fact]
-        public void Средний_балл_без_оценок_равен_нулю()
+        public void average_of_multiple_marks_is_calculated_correctly()
         {
-            var marks = new Marks(null);
+            var marks = new Marks(new[] { 3, 4, 5 });
 
-            Assert.Equal(0.0, marks.GetAverage());
+            double average = marks.GetAverage();
+
+            Assert.Equal(4.0, average);
         }
 
         [Fact]
-        public void Средний_балл_считается_корректно()
+        public void average_of_empty_marks_is_zero()
         {
-            var marks = new Marks(new[] { 5, 4, 3 });
+            var marks = new Marks(Array.Empty<int>());
 
-            Assert.Equal(4.0, marks.GetAverage());
+            double average = marks.GetAverage();
+
+            Assert.Equal(0.0, average);
         }
     }
 }

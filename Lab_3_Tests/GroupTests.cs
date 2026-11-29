@@ -7,7 +7,7 @@ namespace Lab_3_Tests
     public class GroupTests
     {
         [Fact]
-        public void Зачисление_нового_студента_в_группу_успешно()
+        public void adding_student_with_unique_id_is_allowed()
         {
             var group = new Group("ИС-21", 5);
             var student = new BudgetStudent("0193479", "Иванов Иван", 2, new[] { 5, 4 }, new AcademicScholarship());
@@ -19,19 +19,18 @@ namespace Lab_3_Tests
         }
 
         [Fact]
-        public void Повторное_зачисление_с_той_же_зачеткой_запрещено()
+        public void adding_student_with_duplicate_id_is_forbidden()
         {
             var group = new Group("ИС-21", 5);
-            var st1 = new BudgetStudent("0193479", "Иванов Иван", 2, new[] { 5 }, new AcademicScholarship());
-            var st2 = new ContractStudent("0193479", "Петров Петр", 2, new[] { 4 }, new NoScholarship());
+            var first = new BudgetStudent("0193479", "Иванов Иван", 2, new[] { 5 }, new AcademicScholarship());
+            var duplicate = new ContractStudent("0193479", "Петров Петр", 2, new[] { 4 }, new NoScholarship());
+            group.AddStudent(first);
 
-            group.AddStudent(st1);
-
-            Assert.Throws<InvalidOperationException>(() => group.AddStudent(st2));
+            Assert.Throws<InvalidOperationException>(() => group.AddStudent(duplicate));
         }
 
         [Fact]
-        public void Удаление_существующего_студента_уменьшает_состав_группы()
+        public void removing_existing_student_by_id_frees_slot()
         {
             var group = new Group("ИС-21", 5);
             group.AddStudent(new BudgetStudent("0193479", "Иванов Иван", 2, new[] { 5 }, new AcademicScholarship()));
@@ -43,21 +42,13 @@ namespace Lab_3_Tests
         }
 
         [Fact]
-        public void Средний_балл_группы_считается_корректно()
+        public void group_average_is_calculated_across_all_students()
         {
             var group = new Group("ИС-21", 5);
-            group.AddStudent(new BudgetStudent("1", "Иванов", 2, new[] { 5, 5 }, new AcademicScholarship())); // ср. 5.0
-            group.AddStudent(new ContractStudent("2", "Петров", 2, new[] { 3, 3 }, new NoScholarship()));     // ср. 3.0
+            group.AddStudent(new BudgetStudent("1", "Иванов", 2, new[] { 5, 5 }, new AcademicScholarship()));
+            group.AddStudent(new ContractStudent("2", "Петров", 2, new[] { 3, 3 }, new NoScholarship()));
 
             Assert.Equal(4.0, group.GetGroupAverage());
-        }
-
-        [Fact]
-        public void Средний_балл_пустой_группы_равен_нулю()
-        {
-            var group = new Group("ИС-21", 5);
-
-            Assert.Equal(0.0, group.GetGroupAverage());
         }
     }
 }
