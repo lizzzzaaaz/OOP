@@ -35,8 +35,7 @@ namespace Lab2_OOP
             Disciplines = disciplines != null ? new List<string>(disciplines) : new List<string>();
         }
 
-        // Поля GroupName, DirectionName и SemestersCount — примитивы/строки (при переприсваивании не мутируют образец),
-        // а Disciplines — изменяемый список, поэтому копируем его глубоко (создаём новый List<string>).
+       
         public GroupCurriculumTemplate CloneWithEnrollmentYear(int newEnrollmentYear)
         {
             return new GroupCurriculumTemplate(

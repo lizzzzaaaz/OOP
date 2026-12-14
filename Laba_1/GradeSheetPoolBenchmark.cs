@@ -13,7 +13,7 @@ namespace Lab2_OOP
         {
             const int iterations = 1000;
 
-            // 1. Без пула: на каждую ведомость создаётся новый объект
+            
             var swWithoutPool = Stopwatch.StartNew();
             for (int i = 0; i < iterations; i++)
             {
@@ -27,7 +27,7 @@ namespace Lab2_OOP
             }
             swWithoutPool.Stop();
 
-            // 2. С пулом: берём из пула, заполняем, очищаем и возвращаем обратно
+            
             var pool = new GradeSheetPool(initialCapacity: 10);
             var swWithPool = Stopwatch.StartNew();
             for (int i = 0; i < iterations; i++)

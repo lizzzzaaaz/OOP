@@ -18,7 +18,6 @@ namespace Lab2_OOP
             achievements2.Add(new Achievement("Активное участие в студенческом совете"));
             achievements2.Add(new Achievement("Спортивные достижения"));
 
-            // Задание 2: создаём студентов через фабрику
             IStudentFactory studentFactory = new StudentFactory(noMoney, baseScholarship, topScholarship);
 
             Student st1 = studentFactory.CreateBudgetStudent(
@@ -49,7 +48,6 @@ namespace Lab2_OOP
                 3,
                 achievements2);
 
-            // Задание 3: собираем студента пошагово через Builder
             TargetStudent st5 = new StudentBuilder()
                 .WithAchievement("Патент на разработку")
                 .WithCourse(4)
@@ -88,10 +86,13 @@ namespace Lab2_OOP
                 Console.WriteLine($"   - {st}");
             }
 
-            // Задание 1: создаём пороги один раз и передаём через конструктор
             IScholarshipThresholds thresholds = new ScholarshipThresholds(4.0, 5.0);
             ScholarshipEvaluator evaluator = new ScholarshipEvaluator(thresholds);
             Console.WriteLine($"\nУровень стипендии при ср.балле 4.5: {evaluator.EvaluateLevel(4.5)}");
+
+            var benchmark = GradeSheetPoolBenchmark.Run1000SheetsBenchmark();
+            Console.WriteLine($"\nБез пула (1000 ведомостей): {benchmark.WithoutPoolElapsed}");
+            Console.WriteLine($"С пулом (1000 ведомостей):   {benchmark.WithPoolElapsed}");
 
             Console.ReadKey();
         }
