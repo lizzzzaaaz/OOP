@@ -49,6 +49,15 @@
             return true;
         }
 
+        internal void RestoreStudent(Student student, int index)
+        {
+            AddStudent(student);
+            for (int i = _count - 1; i > index; i--)
+                _students[i] = _students[i - 1];
+
+            _students[index] = student;
+        }
+
         public bool RemoveStudent(string id)
         {
             if (string.IsNullOrWhiteSpace(id))
