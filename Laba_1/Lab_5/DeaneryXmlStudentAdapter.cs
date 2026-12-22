@@ -5,11 +5,7 @@ using System.Xml.Linq;
 
 namespace Lab2_OOP
 {
-    /// <summary>
-    /// Адаптер выгрузки из деканата к интерфейсу проекта IStudentSource.
-    /// Хранит ссылку на чужой источник (композиция), выполняет только перевод форматов,
-    /// кодов и ошибок — без правил предметной области.
-    /// </summary>
+  
     public sealed class DeaneryXmlStudentAdapter : IStudentSource
     {
         private readonly IDeaneryXmlSource _deanerySource;
@@ -145,8 +141,7 @@ namespace Lab2_OOP
             int course,
             int[] grades)
         {
-            // Коды формы обучения:
-            // 1 - Бюджет, 2 - Контракт, 3 - Обмен, 4 - Целевое
+            
             return formCode switch
             {
                 1 => _studentFactory.CreateBudgetStudent(id, fullName, course, grades),
