@@ -153,8 +153,19 @@ namespace Lab2_OOP
             return _marks.GetAverage();
         }
 
+        public StudentState State { get; internal set; } = new Studying();
+
+        public void Enroll() => State = State.Enroll();
+        public void TakeLeave() => State = State.TakeLeave();
+        public void Resume() => State = State.Resume();
+        public void Expel() => State = State.Expel();
+        public void Graduate() => State = State.Graduate();
+
         public double GetScholarship()
         {
+            if (!State.CanReceiveScholarship)
+                return 0;
+
             return _scholarshipRule.CalculateScholarship(GetAverageGrade());
         }
 
@@ -186,6 +197,14 @@ namespace Lab2_OOP
 
     public class BudgetStudent : Student
     {
+        public static BudgetStudent CreateApplicant(string id, string fullName, ScholarshipRule rule)
+        {
+            return new BudgetStudent(id, fullName, 1, Array.Empty<int>(), rule)
+            {
+                State = new Applicant()
+            };
+        }
+
         public BudgetStudent(string id, string fullName, int course, int[] grades, ScholarshipRule rule, List<Achievement> achievements = null)
             : base(id, fullName, course, grades, rule, new EducationForm("Бюджет"), achievements)
         {

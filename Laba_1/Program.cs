@@ -201,7 +201,9 @@ namespace Lab2_OOP
             var sem2Second = academicProxy.GetSemesterDisciplines(2);
             Console.WriteLine($"Дисциплины 2 семестра (повторный вызов): {string.Join(", ", sem2Second)}");
 
-            Console.ReadKey();
+            Lab6Demo.Run();
+            if (!Console.IsInputRedirected)
+                Console.ReadKey();
         }
     }
 }
