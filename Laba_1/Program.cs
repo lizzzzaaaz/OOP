@@ -204,6 +204,9 @@ namespace Lab2_OOP
             Lab6Demo.Run();
             if (!Console.IsInputRedirected)
                 Console.ReadKey();
+
+            Lab6Demo.Run();
+            Lab7Demo.Run();
         }
     }
 }
