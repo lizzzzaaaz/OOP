@@ -153,14 +153,51 @@ namespace Lab2_OOP
             return _marks.GetAverage();
         }
 
-        public StudentState State { get; internal set; } = new Studying();
+        // Текущее состояние студента
+        private StudentState _state = new Studying();
 
-        public void Enroll() => State = State.Enroll();
-        public void TakeLeave() => State = State.TakeLeave();
-        public void Resume() => State = State.Resume();
-        public void Expel() => State = State.Expel();
-        public void Graduate() => State = State.Graduate();
+        public StudentState State
+        {
+            get
+            {
+                return _state;
+            }
 
+            internal set
+            {
+                _state = value;
+            }
+        }
+
+        public void Enroll()
+        {
+            StudentState newState = _state.Enroll();
+            _state = newState;
+        }
+
+        public void TakeLeave()
+        {
+            StudentState newState = _state.TakeLeave();
+            _state = newState;
+        }
+
+        public void Resume()
+        {
+            StudentState newState = _state.Resume();
+            _state = newState;
+        }
+
+        public void Expel()
+        {
+            StudentState newState = _state.Expel();
+            _state = newState;
+        }
+
+        public void Graduate()
+        {
+            StudentState newState = _state.Graduate();
+            _state = newState;
+        }
         public double GetScholarship()
         {
             if (!State.CanReceiveScholarship)

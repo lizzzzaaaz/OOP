@@ -9,30 +9,79 @@ namespace Lab2_OOP
 
     public class ExamFormat : ISheetFormat
     {
-        public virtual string Header(string subject) => $"Экзамен: {subject}";
-        public string Row(Student student, int grade) => $"{student.GetFullName()} — {grade}";
-        public string Total(Dictionary<Student, int> grades) => $"Всего студентов: {grades.Count}";
+        public virtual string Header(string subject)
+        {
+            return $"Экзамен: {subject}";
+        }
+        public string Row(Student student, int grade)
+        {
+            return $"{student.GetFullName()} — {grade}";
+        }
+        public string Total(Dictionary<Student, int> grades)
+        {
+            int passed = 0;
+            foreach (int grade in grades.Values)
+            {
+                if (grade >= 3)
+                {
+                    passed++;
+                }
+            }
+
+            string result = $"Сдали: {passed} из {grades.Count}";
+            if (grades.Count == 0)
+            {
+                return result;
+            }
+
+            double average = grades.Values.Average();
+            return $"{result}, средний балл: {average:F2}";
+        }
     }
 
     public class CreditFormat : ISheetFormat
     {
-        public string Header(string subject) => $"Зачёт: {subject}";
+        public string Header(string subject)
+        {
+            return $"Зачёт: {subject}";
+        }
 
         public string Row(Student student, int grade)
         {
-            string result = grade >= 3 ? "зачтено" : "не зачтено";
+            string result;
+            if (grade >= 3)
+            {
+                result = "зачтено";
+            }
+            else
+            {
+                result = "не зачтено";
+            }
+
             return $"{student.GetFullName()} — {result}";
         }
 
         public string Total(Dictionary<Student, int> grades)
         {
-            return $"Сдали: {grades.Values.Count(g => g >= 3)} из {grades.Count}";
+            int passed = 0;
+            foreach (int grade in grades.Values)
+            {
+                if (grade >= 3)
+                {
+                    passed++;
+                }
+            }
+
+            return $"Сдали: {passed} из {grades.Count}";
         }
     }
 
     public class RetakeFormat : ExamFormat
     {
-        public override string Header(string subject) => $"Пересдача: {subject}";
+        public override string Header(string subject)
+        {
+            return $"Пересдача: {subject}";
+        }
     }
 
     public class SheetPrinter
@@ -53,8 +102,10 @@ namespace Lab2_OOP
         {
             List<string> lines = new List<string>();
             lines.Add(_format.Header(subject));
-            foreach (var pair in grades)
+            foreach (KeyValuePair<Student, int> pair in grades)
+            {
                 lines.Add(_format.Row(pair.Key, pair.Value));
+            }
 
             lines.Add(_format.Total(grades));
             return string.Join(Environment.NewLine, lines);

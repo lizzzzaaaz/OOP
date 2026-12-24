@@ -116,7 +116,7 @@ namespace Lab_3_Tests
             var grades = new Dictionary<Student, int> { [_student] = 2 };
             string exam = new ExamSheet().Build("ООП", grades);
             string credit = new CreditSheet().Build("ООП", grades);
-            Assert.Equal(new[] { "Экзамен: ООП", "Иван — 2", "Всего студентов: 1" }, exam.Split(Environment.NewLine));
+            Assert.Equal(new[] { "Экзамен: ООП", "Иван — 2", $"Сдали: 0 из 1, средний балл: {2.0:F2}" }, exam.Split(Environment.NewLine));
             Assert.Equal(new[] { "Зачёт: ООП", "Иван — не зачтено", "Сдали: 0 из 1" }, credit.Split(Environment.NewLine));
 
             var printer = new SheetPrinter(new ExamFormat());
@@ -125,6 +125,37 @@ namespace Lab_3_Tests
             Assert.Equal(credit, printer.Build("ООП", grades));
             printer.SetFormat(new RetakeFormat());
             Assert.StartsWith("Пересдача: ООП", printer.Build("ООП", grades));
+        }
+
+        [Fact]
+        public void FailedGradeCountsTowardsAverage()
+        {
+            Dictionary<Student, int> grades = new Dictionary<Student, int>();
+            grades.Add(_student, 2);
+            grades.Add(new BudgetStudent("456", "Олег", 1, new int[] { 5 }, new NoScholarship()), 5);
+            grades.Add(new BudgetStudent("789", "Анна", 1, new int[] { 3 }, new NoScholarship()), 3);
+
+            string exam = new ExamSheet().Build("ООП", grades);
+            string credit = new CreditSheet().Build("ООП", grades);
+            Assert.EndsWith($"Сдали: 2 из 3, средний балл: {3.33:F2}", exam);
+            Assert.EndsWith("Сдали: 2 из 3", credit);
+
+            SheetPrinter printer = new SheetPrinter(new ExamFormat());
+            Assert.Equal(exam, printer.Build("ООП", grades));
+            printer.SetFormat(new CreditFormat());
+            Assert.Equal(credit, printer.Build("ООП", grades));
+        }
+
+        [Fact]
+        public void EmptySheetHasNoAverage()
+        {
+            Dictionary<Student, int> grades = new Dictionary<Student, int>();
+            string exam = new ExamSheet().Build("ООП", grades);
+            string credit = new CreditSheet().Build("ООП", grades);
+            Assert.EndsWith("Сдали: 0 из 0", exam);
+            Assert.EndsWith("Сдали: 0 из 0", credit);
+            Assert.Equal(exam, new SheetPrinter(new ExamFormat()).Build("ООП", grades));
+            Assert.Equal(credit, new SheetPrinter(new CreditFormat()).Build("ООП", grades));
         }
     }
 }
