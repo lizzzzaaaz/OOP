@@ -81,7 +81,7 @@ namespace Lab2_OOP
 
         internal void Enroll()
         {
-            // За время заполнения формы последнее место могли занять.
+            
             Update();
             Group? group = SelectedGroup.GetValue();
             if (!Button.IsEnabled() || group == null)
